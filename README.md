@@ -1,38 +1,103 @@
-# RedirectGuard Chrome Extension
+# RedirectGuard
 
-## Introduction
+A Chrome extension that stops lookalike addresses of 31 sites people in Hong Kong sign in to (HSBC,
+Octopus, Hongkong Post, PayPal, Google and others) and points you to the real one. Every check runs
+on your computer; nothing is sent anywhere.
 
-Welcome to RedirectGuard, a concept designed to revolutionize your online security. Our vision for this Chrome extension is to incorporate advanced AI models or integrate the VirusTotal API to dynamically assess the security status of websites in real-time. By doing so, we aim to provide you with an intelligent shield against potential scams and phishing attempts.
+Project page: [`docs/`](docs/index.html), served by GitHub Pages once Pages is set to the `docs`
+folder.
 
-## How the Future Version Will Work
+## What it stops
 
-### 1. AI-Powered Scam Detection
+Before a tab opens a page, RedirectGuard compares the address with the real domains in
+[`extension/sites.js`](extension/sites.js). It stops five kinds of copy:
 
-In the envisioned version, RedirectGuard will harness the power of artificial intelligence to analyze URLs dynamically. By training a sophisticated AI model, we aim to detect and identify potential scam websites based on evolving patterns and emerging threats.
+| Check | Example | Real site |
+| --- | --- | --- |
+| A real address used as the start of another | `hsbc.com.hk.verify-now.top` | `hsbc.com.hk` |
+| Letters from other alphabets, or digits for letters | `аpple.com` (Cyrillic а), `g00gle.com` | `apple.com`, `google.com` |
+| One or two characters off | `arnazon.com`, `linkedln.com` | `amazon.com`, `linkedin.com` |
+| A real name inside someone else's address | `paypal.com-secure.net`, `hsbc-secure-login.com` | `paypal.com`, `hsbc.com.hk` |
+| The right name on the wrong ending | `paypal.co`, `hktvmall.shop` | `paypal.com`, `hktvmall.com` |
 
-### 2. VirusTotal Integration (Inspired By Google Staff Members)
+A stopped page shows both addresses with the differences marked, says which trick it found, and
+offers three ways out: go to the real site, go back, or open it anyway. "Open anyway" lets that
+address through until Chrome closes; the toolbar button can undo it sooner.
 
-Alternatively, we are exploring the integration of the VirusTotal API, a robust platform that aggregates information from multiple antivirus engines and website scanners. This approach will allow RedirectGuard to query the API for the security status of the websites you visit, ensuring a comprehensive and up-to-date threat assessment.
+Short links (bit.ly and the like) are checked again once they redirect, since only then is the
+real address known.
 
-### 3. Seamless User Experience
+## Install
 
-Our goal is to maintain a seamless user experience, where the extension operates intelligently in the background. Whether using AI algorithms or leveraging the VirusTotal API, RedirectGuard will automatically redirect you to the secure version of the website, ensuring a safe and smooth browsing experience.
+RedirectGuard is not on the Chrome Web Store, so Chrome loads it from a folder.
 
-## The Road Ahead
+1. Download the repository ([zip](https://github.com/ShingWong08/2023-CityU-Project/archive/refs/heads/main.zip))
+   and unzip it.
+2. Open `chrome://extensions` and turn on **Developer mode** at the top right.
+3. Press **Load unpacked** and choose the `extension` folder.
+4. Pin RedirectGuard from the puzzle menu to keep its button in the toolbar.
 
-1. **AI Training and Development:**
-   - We are actively researching and developing AI models tailored for scam detection, with the aim of providing a proactive defense against evolving online threats.
+It needs Chrome 126 or later.
 
-2. **VirusTotal Integration:**
-   - Exploring integration possibilities with the VirusTotal API to fetch real-time security assessments for websites.
+## What it does not do
 
-3. **User Feedback:**
-   - We encourage users to provide feedback on false positives or any issues encountered, helping us refine and improve RedirectGuard continuously.
+- It knows only the 31 sites in `sites.js`. A fake copy of any other site opens as usual.
+- The same name on a country ending passes (`google.de`, `amazon.co.jp`), because many real sites
+  live there.
+- It reads addresses, not pages, so a page that copies a bank's look on an unrelated address
+  (`win-a-prize.top`) is not stopped.
 
-## Privacy and Security
+Read the address yourself as well.
 
-Our commitment to your privacy remains paramount. As we progress with this concept, we ensure that all security assessments are conducted locally on your device, with no sensitive information stored or transmitted.
+## Permissions and privacy
 
-## Join Us on the Journey
+| Permission | Why |
+| --- | --- |
+| `webNavigation` | To see the address a tab is about to open |
+| `storage` | To remember, until Chrome closes, the addresses you chose to open anyway |
+| `activeTab` | So the toolbar menu can say whether the open tab is a real site |
 
-Stay tuned as RedirectGuard evolves into a cutting-edge Chrome extension, leveraging AI or the VirusTotal API to enhance your online security. Together, we'll create a safer digital space for everyone.
+There are no host permissions: the extension cannot read or change the pages you visit, and it
+loads nothing from the network.
+
+## Add or change a site
+
+Each entry in `extension/sites.js` has a name, a region (`hk` or `global`) and the domains its
+owner signs people in on. The first domain is where "Go to the real site" leads, and its first
+label is the name the checks look for. Names under six letters get no typo check, since short names
+have too many honest neighbours.
+
+## Layout
+
+```
+extension/   what Chrome loads: manifest, background worker, detector, warning page, menu
+docs/        the project page (GitHub Pages)
+tests/       the detector's test page
+tools/       make_icons.py, which draws the toolbar icons
+```
+
+## Tests
+
+The test page imports the detector as a module, so serve the folder over http rather than opening
+the file:
+
+```
+python -m http.server 8000
+```
+
+Then open <http://localhost:8000/tests/detect.test.html>. The tab title reads `PASS 56` when every
+case passes; a failing case is listed on the page.
+
+## Icons
+
+`python tools/make_icons.py` redraws `extension/icons/icon-16.png` to `icon-128.png`. It uses
+only the standard library.
+
+## History
+
+RedirectGuard started as a 2023 CityU project. The first version, which showed a warning for a fixed
+list of addresses (`g00gle.com`), is kept on the `legacy-v1` branch.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).

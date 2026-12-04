@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RedirectGuard detector tests</title>
+<style>
+  body { font: 14px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; margin: 24px; }
+  .fail { color: #b3261e; }
+  td { padding: 2px 12px 2px 0; }
+</style>
+</head>
+<body>
+<h1 id="summary">Running</h1>
+<table id="results"></table>
+<script type="module">
+import { checkURL, alignHosts, toUnicodeHost } from "../extension/detect.js";
+
+// [address, expected reason or null, expected site name, expected real domain]
+const CASES = [
+    ["https://www.google.com/search?q=x", null],
+    ["https://accounts.google.com", null],
+    ["https://www.hsbc.com.hk/", null],
+    ["https://login.microsoftonline.com", null],
+    ["https://outlook.office.com/mail", null],
+    ["https://someone.github.io", null],
+    ["https://www.google.co.jp", null],
+    ["https://www.amazon.co.uk", null],
+    ["https://cloud.google.com", null],
+    ["https://example.com", null],
+    ["https://www.bbc.co.uk", null],
+    ["https://news.ycombinator.com", null],
+    ["http://localhost:8000/", null],
+    ["http://192.168.1.1/", null],
+    ["http://[::1]:8080/", null],
+    ["chrome://extensions", null],
+    ["https://www.mtr.com.hk", null],
+    ["https://www.gov.hk", null],
+    ["https://store.steampowered.com", null],
+    ["https://www.carousell.com.hk", null],
+    ["https://www.paypay.ne.jp", null],
+    ["https://www.cityu.edu.hk", null],
+    ["https://xn--bcher-kva.example", null],
+    ["https://g00gle.com", "lookalike", "Google", "google.com"],
+    ["https://www.g00gle.com/", "lookalike", "Google", "google.com"],
+    ["https://xn--ggle-55da.com", "lookalike", "Google", "google.com"],
+    ["https://xn--pple-43d.com", "lookalike", "Apple", "apple.com"],
+    ["https://xn--80ak6aa92e.com", "lookalike", "Apple", "apple.com"],
+    ["https://xn--paypa-iof.com", "lookalike", "PayPal", "paypal.com"],
+    ["https://xn--hbc-fhd.com.hk", "lookalike", "HSBC Hong Kong", "hsbc.com.hk"],
+    ["https://arnazon.com", "lookalike", "Amazon", "amazon.com"],
+    ["https://faceb00k.com", "lookalike", "Facebook", "facebook.com"],
+    ["https://goggle.com", "typo", "Google", "google.com"],
+    ["https://hongkongpst.com", "typo", "Hongkong Post", "hongkongpost.hk"],
+    ["https://linkedln.com", "typo", "LinkedIn", "linkedin.com"],
+    ["https://citybank.com.hk", "typo", "Citibank Hong Kong", "citibank.com.hk"],
+    ["https://cathay-pacific.com", "typo", "Cathay Pacific", "cathaypacific.com"],
+    ["https://hsbc.com.hk.verify-now.top", "prefix", "HSBC Hong Kong", "hsbc.com.hk"],
+    ["https://www.hsbc.com.hk.verify-now.top/login", "prefix", "HSBC Hong Kong", "hsbc.com.hk"],
+    ["https://google.com.hk.search-help.xyz", "prefix", "Google", "google.com.hk"],
+    ["https://hsbc-secure-login.com", "borrowed", "HSBC Hong Kong", "hsbc.com.hk"],
+    ["https://paypalverify.com", "borrowed", "PayPal", "paypal.com"],
+    ["https://myhsbc.net", "borrowed", "HSBC Hong Kong", "hsbc.com.hk"],
+    ["https://hketoll-hk.com", "borrowed", "HKeToll", "hketoll.gov.hk"],
+    ["https://hongkongpost.hk-delivery.top", "borrowed", "Hongkong Post", "hongkongpost.hk"],
+    ["https://login.paypal.com-secure.net", "borrowed", "PayPal", "paypal.com"],
+    ["https://whatsapp-web.top", "borrowed", "WhatsApp", "whatsapp.com"],
+    ["https://g00gle-login.com", "borrowed", "Google", "google.com"],
+    ["https://paypal.co", "ending", "PayPal", "paypal.com"],
+    ["https://hktvmall.shop", "ending", "HKTVmall", "hktvmall.com"],
+];
+
+const STEP_MARKS = { same: "=", swap: "~", extra: "+", missing: "-" };
+const rows = [];
+let failures = 0;
+
+for (const [url, reason, siteName, realDomain] of CASES) {
+    const match = checkURL(url);
+    const got = match ? `${match.reason} ${match.site.name} ${match.realDomain}` : "null";
+    const want = reason ? `${reason} ${siteName} ${realDomain}` : "null";
+    const isPass = got === want;
+    failures += isPass ? 0 : 1;
+    rows.push(`<tr class="${isPass ? "" : "fail"}"><td>${isPass ? "pass" : "FAIL"}</td><td>${url}</td><td>${got}</td><td>${isPass ? "" : "wanted " + want}</td></tr>`);
+}
+
+const extraChecks = [
+    ["toUnicodeHost", toUnicodeHost("xn--pple-43d.com"), "аpple.com"],
+    ["owner of prefix", checkURL("https://hsbc.com.hk.verify-now.top").owner, "verify-now.top"],
+    ["owner of com.hk", checkURL("https://citybank.com.hk").owner, "citybank.com.hk"],
+    ["align swaps", alignHosts("g00gle.com", "google.com").map((step) => STEP_MARKS[step.type]).join(""), "=~~======="],
+    ["align extra", alignHosts("hsbc.com.hk.verify-now.top", "hsbc.com.hk").map((step) => STEP_MARKS[step.type]).join(""), "=".repeat(11) + "+".repeat(15)],
+    ["align missing", alignHosts("gogle.com", "google.com").filter((step) => step.type === "missing").map((step) => step.fix).join(""), "o"],
+];
+
+for (const [name, got, want] of extraChecks) {
+    const isPass = got === want;
+    failures += isPass ? 0 : 1;
+    rows.push(`<tr class="${isPass ? "" : "fail"}"><td>${isPass ? "pass" : "FAIL"}</td><td>${name}</td><td>${got}</td><td>${isPass ? "" : "wanted " + want}</td></tr>`);
+}
+
+document.querySelector("#results").innerHTML = rows.join("");
+const total = CASES.length + extraChecks.length;
+document.title = failures ? `FAIL ${failures} of ${total}` : `PASS ${total}`;
+document.querySelector("#summary").textContent = document.title;
+</script>
+</body>
+</html>

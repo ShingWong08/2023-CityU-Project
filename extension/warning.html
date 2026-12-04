@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stopped by RedirectGuard</title>
+<link rel="icon" href="icons/icon-32.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="warning.js"></script>
+</head>
+<body class="warning-page">
+<main class="warning">
+  <p class="brand"><span class="mark" aria-hidden="true"></span>RedirectGuard stopped this page</p>
+  <h1 id="title">Nothing to check</h1>
+
+  <div class="compare" id="compare" hidden>
+    <p class="t-label">You were about to open</p>
+    <p class="address address--shown" id="shown-address"></p>
+    <p class="t-label" id="real-label">The real address</p>
+    <p class="address" id="real-address"></p>
+  </div>
+
+  <p class="reason" id="reason">RedirectGuard opens this page when it stops a lookalike address. This one came without an address to show.</p>
+
+  <div class="actions">
+    <a class="button button--primary" id="go-real" href="#" hidden></a>
+    <button class="button" type="button" id="go-back">Go back</button>
+  </div>
+  <p class="anyway" id="anyway" hidden>
+    <button class="link" type="button" id="open-anyway"></button>
+    <span class="muted">RedirectGuard will let it through until you close Chrome.</span>
+  </p>
+</main>
+<footer class="warning__foot">Checked on this computer. Nothing about this page was sent anywhere.</footer>
+</body>
+</html>

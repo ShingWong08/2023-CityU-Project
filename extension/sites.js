@@ -1,0 +1,42 @@
+// The sites RedirectGuard protects. The first domain is where "Go to the real site" leads, and its
+// first label is the name a lookalike copies. Every domain listed is the same owner's real address,
+// so add the ones the owner signs people in on (microsoftonline.com) or the warning fires on them.
+// Names under six letters get no typo check, only exact and lookalike-letter matches, so a short
+// common word does not set off warnings.
+export const SITES = [
+    { name: "HSBC Hong Kong", region: "hk", domains: ["hsbc.com.hk", "hsbc.com"] },
+    { name: "Hang Seng Bank", region: "hk", domains: ["hangseng.com"] },
+    { name: "Bank of China (Hong Kong)", region: "hk", domains: ["bochk.com"] },
+    { name: "Bank of East Asia", region: "hk", domains: ["hkbea.com"] },
+    { name: "Citibank Hong Kong", region: "hk", domains: ["citibank.com.hk"] },
+    { name: "Octopus", region: "hk", domains: ["octopus.com.hk"] },
+    { name: "AlipayHK", region: "hk", domains: ["alipayhk.com"] },
+    { name: "Hongkong Post", region: "hk", domains: ["hongkongpost.hk"] },
+    { name: "HKeToll", region: "hk", domains: ["hketoll.gov.hk"] },
+    { name: "CyberDefender", region: "hk", domains: ["cyberdefender.hk"] },
+    { name: "HKTVmall", region: "hk", domains: ["hktvmall.com"] },
+    { name: "Carousell", region: "hk", domains: ["carousell.com.hk", "carousell.com"] },
+    { name: "Cathay Pacific", region: "hk", domains: ["cathaypacific.com"] },
+    { name: "CityU", region: "hk", domains: ["cityu.edu.hk"] },
+    { name: "Google", region: "global", domains: ["google.com", "google.com.hk"] },
+    { name: "Gmail", region: "global", domains: ["gmail.com"] },
+    { name: "YouTube", region: "global", domains: ["youtube.com"] },
+    { name: "Apple", region: "global", domains: ["apple.com", "apple.co"] },
+    { name: "iCloud", region: "global", domains: ["icloud.com"] },
+    {
+        name: "Microsoft",
+        region: "global",
+        domains: ["microsoft.com", "microsoftonline.com", "microsoft365.com", "live.com", "office.com", "office365.com"],
+    },
+    { name: "Outlook", region: "global", domains: ["outlook.com"] },
+    { name: "Facebook", region: "global", domains: ["facebook.com"] },
+    { name: "Instagram", region: "global", domains: ["instagram.com"] },
+    { name: "WhatsApp", region: "global", domains: ["whatsapp.com"] },
+    { name: "WeChat", region: "global", domains: ["wechat.com"] },
+    { name: "PayPal", region: "global", domains: ["paypal.com"] },
+    { name: "Amazon", region: "global", domains: ["amazon.com"] },
+    { name: "Taobao", region: "global", domains: ["taobao.com"] },
+    { name: "Netflix", region: "global", domains: ["netflix.com"] },
+    { name: "GitHub", region: "global", domains: ["github.com", "github.io"] },
+    { name: "LinkedIn", region: "global", domains: ["linkedin.com"] },
+];

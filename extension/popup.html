@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RedirectGuard</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="popup.js"></script>
+</head>
+<body class="popup">
+<header class="popup__head"><span class="mark" aria-hidden="true"></span>RedirectGuard</header>
+
+<section class="verdict" id="verdict" data-state="idle" aria-live="polite">
+  <p class="verdict__title" id="verdict-title">Open a website to see what RedirectGuard makes of it</p>
+  <p class="verdict__detail muted" id="verdict-detail"></p>
+  <button class="button" type="button" id="forget" hidden>Stop letting it through</button>
+</section>
+
+<section class="sites" aria-labelledby="sites-title">
+  <h2 id="sites-title">Open the real site</h2>
+  <p class="muted">Use these instead of a link in a message.</p>
+  <h3 class="t-label">Hong Kong</h3>
+  <ul id="sites-hk"></ul>
+  <h3 class="t-label">Worldwide</h3>
+  <ul id="sites-global"></ul>
+</section>
+</body>
+</html>
